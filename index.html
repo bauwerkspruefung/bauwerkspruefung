@@ -56,7 +56,7 @@ li span.g{flex:1}li.bw{display:flex;gap:10px;align-items:center}li.bw>button:fir
 .photos button{position:relative;flex:0 0 90%;scroll-snap-align:start;padding:0;overflow:hidden;aspect-ratio:4/3;border:0;border-radius:10px;background:#101c28;color:#fff;font-size:15px}.photos button:only-child{flex-basis:100%}.photos img{width:100%;height:100%;object-fit:contain;display:block}.photos span{position:absolute;left:8px;bottom:8px;background:#101c28e0;border-radius:6px;padding:4px 9px;font-size:14px}
 .file{display:inline-flex;align-items:center;background:var(--yellow);border-color:var(--yellow);color:#101c28}.file.sec{background:var(--bg);border-color:var(--line);color:var(--ink)}.file input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
 .file:focus-within{outline:3px solid var(--link);outline-offset:2px}
-svg.br{display:block;width:100%;height:auto;margin:14px 0 4px}svg.br g{cursor:pointer}svg.br text{font:600 13px Barlow,Arial,sans-serif;fill:var(--ink);text-anchor:middle}
+svg.br{display:block;width:100%;height:auto;margin:14px 0 4px}svg.br g{cursor:pointer;touch-action:manipulation}svg.br .z{fill:transparent;stroke:none}svg.br text{font:600 14px Barlow,Arial,sans-serif;fill:var(--ink);stroke:var(--bg);stroke-width:3.5px;stroke-linejoin:round;paint-order:stroke;text-anchor:middle}.bt{margin:10px 0}.bt button{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px}.bt i{flex:none;width:14px;height:14px;border-radius:4px;border:1px solid var(--ink)}
 .grp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0}.grp select{width:154px}
 .empty{padding:20px 0 26px}.empty p{max-width:52ch}
 dialog{border:0;border-radius:12px;background:var(--bg);color:var(--ink);max-width:min(98vw,1100px);max-height:96dvh;padding:12px}dialog::backdrop{background:#000a}dialog img{max-width:100%;max-height:78dvh;display:block;margin:auto}
@@ -630,14 +630,16 @@ async function lesen(f,dir){imp='lädt';impMsg='Bericht wird gelesen …';if(dir
  catch(e){imp=null;impMsg=e?.name==='PasswordException'?'Die PDF-Datei ist mit einem Passwort geschützt.':'Die PDF-Datei konnte nicht gelesen werden.';render()}}
 function bridge(p){const ss=sOf(p).filter(s=>s.status!=='behoben');const col=g=>{const w=Math.max(-1,...ss.filter(s=>s.gruppe===g).map(s=>worst(s)??0));return w>=0?['#5d6b77','#2f7a50','#f0b800','#e8751a','#b81917'][w]:p.chk?.[g]==='geprüft'?'var(--ok)':'var(--concrete)'};
  const G=(g,h)=>`<g role="button" tabindex="0" data-a="grp" data-id="${g}" aria-label="${g}" fill="${col(g)}" stroke="var(--ink)" stroke-width="1.2">${h}</g>`,R=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`;
- return`<svg class="br" viewBox="0 0 400 236"><path d="M0 104H52V200H0ZM400 104H348V200H400Z" fill="var(--field)"/><path d="M52 196Q200 214 348 196V206Q200 222 52 206Z" fill="var(--ok)" opacity=".45"/>
- ${G('Schutzeinrichtungen',`<path d="M30 34H370V40H30Z"/>`+Array.from({length:18},(_,i)=>R(33+i*19.4,40,4,24)).join('')+'<rect x="26" y="26" width="348" height="38" fill="transparent" stroke="none"/>')}
- ${G('Kappen',R(26,64,348,13))}${G('Beläge',R(0,77,400,9))}${G('Überbau','<path d="M44 86H356V104L338 116H62L44 104Z"/>')}
- ${G('Übergangskonstruktionen',R(34,74,13,16)+R(353,74,13,16))}
- ${G('Lager',R(52,117,16,10)+R(192,117,16,10)+R(332,117,16,10))}
- ${G('Unterbau','<path d="M22 104H42V127H76V200H22ZM378 104H358V127H324V200H378ZM182 127H218V134L211 142V200H189V142L182 134Z"/>')}
- ${G('Gründungen',R(14,200,70,15)+R(170,200,60,15)+R(316,200,70,15))}
- <g pointer-events="none"><text x="200" y="20">Geländer und Schutzeinrichtungen</text><text x="125" y="102" style="fill:#101c28">Überbau</text><text x="126" y="136">Lager</text><text x="260" y="160">Unterbau</text><text x="125" y="232">Gründungen</text></g></svg><p class="note">Bauteil antippen, um seine Schäden zu sehen oder dort einen neuen zu erfassen. Farbe: schlechteste Einzelbewertung, Blau: geprüft ohne Schaden.</p>`}
+ /* Z: unsichtbare Tippflächen, damit auch kleine Bauteile mit dem Finger zu treffen sind. Später gezeichnete Teile haben Vorrang */
+ const Z=(x,y,w,h)=>`<rect class="z" x="${x}" y="${y}" width="${w}" height="${h}"/>`,L=(x,y,s)=>`<text x="${x}" y="${y}">${s}</text>`,TL=['Schutzeinrichtungen','Kappen','Beläge','Überbau','Übergangskonstruktionen','Lager','Unterbau','Gründungen'];
+ return`<svg class="br" viewBox="0 0 400 338"><path d="M0 154H52V290H0ZM400 154H348V290H400Z" fill="var(--field)"/><path d="M52 284Q200 304 348 284V296Q200 314 52 296Z" fill="var(--ok)" opacity=".45"/>
+ ${G('Schutzeinrichtungen',`<path d="M30 28H370V35H30Z"/>`+Array.from({length:18},(_,i)=>R(33+i*19.4,35,4,33)).join('')+Z(20,2,360,66)+L(200,18,'Geländer und Schutzeinrichtungen'))}
+ ${G('Kappen',R(26,68,348,30)+L(200,88,'Kappen'))}${G('Beläge',R(0,98,400,30)+L(200,118,'Beläge'))}${G('Überbau','<path d="M44 128H356V160L338 176H62L44 160Z"/>'+L(200,157,'Überbau'))}
+ ${G('Übergangskonstruktionen',R(33,94,16,40)+R(351,94,16,40)+Z(14,86,54,58)+Z(332,86,54,58))}
+ ${G('Unterbau','<path d="M22 154H42V194H80V290H22ZM378 154H358V194H320V290H378ZM178 194H222V202L212 212V290H188V212L178 202Z"/>'+Z(212,232,108,54)+L(268,258,'Unterbau'))}
+ ${G('Lager',R(52,177,24,17)+R(188,177,24,17)+R(324,177,24,17)+Z(44,172,122,52)+Z(166,172,68,52)+Z(300,172,56,52)+L(124,204,'Lager'))}
+ ${G('Gründungen',R(14,290,74,20)+R(168,290,64,20)+R(312,290,74,20)+Z(6,286,388,52)+L(128,330,'Gründungen'))}</svg>
+ <div class="chips bt">${TL.map(g=>{const n=ss.filter(s=>s.gruppe===g).length;return`<button class="c" data-a="grp" data-id="${g}"><i style="background:${col(g)}"></i>${g}${n?` (${n})`:''}</button>`}).join('')}</div><p class="note">Bauteil im Bild oder darunter antippen, um seine Schäden zu sehen oder dort einen neuen zu erfassen. Farbe: schlechteste Einzelbewertung, Blau: geprüft ohne Schaden.</p>`}
 const HOME=/iPhone|iPad/.test(navigator.userAgent)?'<p class="note" style="margin-top:24px"><b>Wichtig:</b> Öffne die App immer in Safari und nicht in einem privaten Tab, sonst findest du deine Daten nicht wieder. Lege dir dafür ein Lesezeichen an.</p>':'';
 if('serviceWorker'in navigator&&location.protocol!=='file:'){const alt=navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>alt&&toast('Neue Fassung der App geladen. Sie gilt ab dem nächsten Öffnen.'));navigator.serviceWorker.register('sw.js').catch(()=>{})}
 function render(){const o=cur(),y=scrollY,fid=document.activeElement?.id;let h='',t='Bauwerksprüfung',sub='Nächste Fristen zuerst',back='';
